@@ -56,9 +56,17 @@ class Silencioso(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class Servidor(socketserver.TCPServer):
+    # A fila do socketserver é de 5, e o Chrome abre uma ligação por ficheiro, todas ao mesmo tempo: no macOS as que
+    # passavam da fila levavam RESET, e um data/*.json perdido deixava no HTML congelado o que lá estava da corrida
+    # anterior (o app.js não avisa). Com 64, nenhuma perdida — como no site da PokeAuto, onde isto se mediu
+    # (1 dez 2026; a prova está no .github/test-scripts.py).
+    request_queue_size = 64
+
+
 def servir(porta):
     handler = lambda *a, **k: Silencioso(*a, directory=RAIZ, **k)   # noqa: E731
-    srv = socketserver.TCPServer(('127.0.0.1', porta), handler)
+    srv = Servidor(('127.0.0.1', porta), handler)
     srv.allow_reuse_address = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv
