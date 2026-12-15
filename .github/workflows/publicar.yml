@@ -25,7 +25,9 @@ on:
     branches: [main]
   workflow_dispatch:
   workflow_run:
-    workflows: ['Publicar o site (guarda + pré-render)']
+    # O nome do prerender.yml. O GitHub lê estes nomes como padrões (como os dos ramos): o «+» tem de ir escapado,
+    # senão não apanha nada.
+    workflows: ['Publicar o site (guarda \+ pré-render)']
     types: [completed]
     branches: [main]
 
