@@ -59,7 +59,8 @@ const NO_CI = process.env.GITHUB_ACTIONS === 'true';
 export const CORES_LIVRO = Object.freeze({ cor: '#26261A', fundo: '#FA9431' });
 
 /* Quem recebe mesmo dados a propósito deste site (a tabela da privacidade):
-   o GitHub Pages aloja-o; o email é uma caixa Gmail (Google); o mapa é da
+   a Cloudflare aloja-o (desde 14 dez 2026) e tem o DNS do domínio; o email é
+   uma caixa Gmail (Google); o mapa é da
    Google e só carrega ao clique; o formulário não tem servidor — monta a
    mensagem e abre o WhatsApp (Meta), como os botões; o Instagram é da Meta.
    Não há analytics, pagamentos nem serviços de formulários. */
@@ -67,7 +68,8 @@ export function destinatariosDe(site) {
   const c = site.contacts || {};
   const gmail = /@(gmail|googlemail)\.com$/i.test(String(c.email ?? '').trim());
   return {
-    alojamento: 'github-pages',
+    alojamento: 'cloudflare',
+    dns: 'cloudflare',
     email: gmail ? 'google' : undefined,
     mapas: 'google',
     whatsapp: true,
