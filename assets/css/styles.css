@@ -375,7 +375,8 @@ body.menu-open .wa-fab{opacity:0;visibility:hidden;pointer-events:none}
 .legal ol{padding-left:1.25rem;list-style:decimal;margin-bottom:.7rem}
 .legal pre{white-space:pre-wrap;font:inherit;color:var(--body);margin:0 0 .7rem;padding:.9rem 1rem;border:1px solid var(--line);border-radius:10px}
 .legal a{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
-.legal__foot{border-top:1px solid var(--line);padding:1.6rem 0;text-align:center;color:var(--muted);font-size:.85rem}
+.legal__foot{border-top:1px solid var(--line);padding-top:1.6rem;text-align:center;color:var(--muted);font-size:.85rem}
+.legal__foot .assinatura-rd{margin-top:1.6rem;color:#67675C;font-size:.85rem} /* o --muted, um pouco mais escuro: em cima da faixa ficava com 4,33 de contraste */
 
 /* ---------------- REVEAL ---------------- */
 [data-reveal]{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
