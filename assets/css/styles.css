@@ -329,7 +329,7 @@ body.menu-open .wa-fab{opacity:0;visibility:hidden;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.wa-fab{transition:opacity .01s}}
 
 /* ---------------- FOOTER ---------------- */
-.footer{position:relative;background:var(--grad-dark);color:#C9C9BE;padding-top:clamp(2.8rem,5vw,4.2rem)}
+.footer{position:relative;background:var(--grad-dark);background-color:#1B1B12;color:#C9C9BE;padding-top:clamp(2.8rem,5vw,4.2rem)}
 .footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--blue),var(--orange))}
 .footer__grid{display:grid;grid-template-columns:1.4fr 1fr 1.2fr;gap:2rem;padding-bottom:2.4rem}
 .footer__logo{height:76px;width:auto;margin-bottom:1rem}
@@ -350,6 +350,7 @@ body.menu-open .wa-fab{opacity:0;visibility:hidden;pointer-events:none}
 .footer__contact a{color:#C9C9BE}
 .footer__contact a:hover{color:#fff}
 .footer__bar{display:flex;flex-wrap:wrap;gap:.8rem 1.4rem;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,.12);padding-block:1.3rem;font-size:.83rem}
+.assinatura-rd{color:#9C9C90;font-size:.83rem}
 .footer__legal{color:#9C9C90;max-width:70ch}
 .footer__admin{color:#6b6b62;text-decoration:none}
 .footer__admin:hover{color:#C9C9BE;text-decoration:underline}
@@ -415,6 +416,8 @@ body.menu-open .wa-fab{opacity:0;visibility:hidden;pointer-events:none}
    vazio por baixo. */
 #cookie-banner{transition:opacity .25s}
 #cookie-banner.no-fim,.wa-fab.no-fim{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
+/* no ecrã grande o botão fica ao lado da última linha: sobe para cima da faixa da R-Digital */
+.assinatura-rd-vista .wa-fab.is-on{translate:0 -48px}
 
 /* Nas páginas legais a nota da chamada segue na mesma linha do número. */
 .legal .call-note{display:inline;font-size:inherit;line-height:inherit;opacity:1}
@@ -426,3 +429,19 @@ body.menu-open .wa-fab{opacity:0;visibility:hidden;pointer-events:none}
 .legal .destinatarios th,.legal .destinatarios td{padding:.6rem .75rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);color:var(--body)}
 .legal .destinatarios th{font-family:var(--font-head);font-weight:600;color:var(--ink);background:#F6F4EE}
 .legal .destinatarios tr:last-child td{border-bottom:0}
+
+/* ——— assinatura-r-digital 1.2.0: vem de ~/Websites/_ferramentas/assinatura-r-digital; atualiza-se com o instalar.mjs de lá ——— */
+/* A cor e o tamanho das letras são os do «©» de cada site: dão-se em .assinatura-rd, na folha dele. O fundo é um véu por cima da cor do rodapé. */
+.assinatura-rd { display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); text-transform: none; white-space: nowrap; background: rgb(0 0 0 / .05); background: color-mix(in srgb, currentColor 9%, transparent); }
+.assinatura-rd--escuro { background: rgb(0 0 0 / .22); }
+.assinatura-rd--preto { background: rgb(255 255 255 / .08); }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao { display: inline-flex; align-items: baseline; column-gap: .5em; min-height: 48px; margin: 0; padding: 0 16px; color: inherit; font: inherit; line-height: 1.4; letter-spacing: inherit; text-decoration: none; }
+.assinatura-rd.assinatura-rd .assinatura-rd__logotipo { flex: none; width: 76.4px; height: 16px; margin: 15px 0 0; overflow: visible; color: inherit; }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao:focus-visible { outline-offset: -6px; }
+/* só no iPhone, posta pelo assinatura.js: a cor da faixa segue por trás da barra do Safari */
+.assinatura-rd { isolation: isolate; }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao { position: relative; z-index: 1; } /* as letras ficam por cima da tira */
+.assinatura-rd__tira { position: fixed; right: 0; bottom: 0; left: 0; height: 8px; visibility: hidden; pointer-events: none; }
+@media print { .assinatura-rd__tira { display: none; } }
+@media (hover: hover) { .assinatura-rd .assinatura-rd__ligacao:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; } }
+/* ——— fim da assinatura-r-digital ——— */
