@@ -40,7 +40,12 @@ ZONAS = ['services-grid', 'gallery-grid', 'rigidos-grid', 'models-grid',
          'lonas-grid', 'models-filters', 'rigidos-filters', 'lonas-filters',
          # texto que o cliente edita no backoffice e que estava a congelar no
          # HTML servido: as 6 perguntas da FAQ, os 4 passos e a lista do B2B
-         'faq-list', 'steps-grid', 'b2b-list']
+         'faq-list', 'steps-grid', 'b2b-list',
+         # o título do topo, o «Para quem», o botão da faixa das empresas e as
+         # opções do formulário: também se mudam no backoffice, e ficavam no
+         # HTML servido como no dia em que ele foi escrito à mão (visto a 27 dez
+         # 2026: faltava lá a opção «Artigos rígidos»)
+         'hero-title', 'hero-aud', 'b2b-cta', 'f-servico']
 
 
 def porta_livre():
@@ -121,8 +126,10 @@ PREPARAR = r"""
   });
   document.querySelectorAll('.is-in').forEach(el => el.classList.remove('is-in'));
 
+  // Uma zona que o app.js não desenhou (o ficheiro dela não chegou) traz os marcadores que já lá estavam: sem os tirar,
+  // ficavam uns dentro dos outros.
   const saida = {};
-  alvos.forEach(id => { const el = document.getElementById(id); if (el) saida[id] = el.innerHTML; });
+  alvos.forEach(id => { const el = document.getElementById(id); if (el) saida[id] = el.innerHTML.replace(/<!--\/?pre:[\w-]+-->/g, ''); });
   return JSON.stringify(saida);
 })()
 """ % ZONAS

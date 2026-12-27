@@ -24,7 +24,9 @@
  *     dimensões da nova; a mesma fica tal e qual;
  *   · o WhatsApp dos catálogos e do formulário segue o telefone do site.json
  *     (nenhum número escrito à mão fora do TEL_WA);
- *   · a ficha de um modelo só tem as linhas com valor. */
+ *   · a ficha de um modelo só tem as linhas com valor;
+ *   · o título do topo, o «Para quem», as opções do formulário e o botão da
+ *     faixa das empresas vão para o HTML congelado, iguais aos dos dados. */
 import { readFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -150,13 +152,13 @@ parte('a fotografia do topo e a da faixa das empresas, no HTML congelado');
   const r = python([
     'c = json.loads(sys.stdin.read())',
     'dims = {"assets/img/trabalhos/nova-1a2b3c4d.jpg": [1080, 1350]}',
-    'mesma, _ = prerender.aplicar_site(c["hero"], {"hero": {"image": "assets/img/trabalhos/hero-hoodie-douro.webp"}, "contacts": {}}, dims)',
+    'mesma, _ = prerender.aplicar_site(c["hero"], {"hero": {"image": c["foto"]}, "contacts": {}}, dims)',
     'outra, n = prerender.aplicar_site(c["hero"], {"hero": {"image": "/assets/img/trabalhos/nova-1a2b3c4d.jpg"}, "contacts": {}}, dims)',
     'vazia, _ = prerender.aplicar_site(c["hero"], {"hero": {"image": ""}, "contacts": {}}, dims)',
     'b2b, _ = prerender.aplicar_site(c["b2b"], {"b2b": {"image": "assets/img/trabalhos/nova-1a2b3c4d.jpg"}, "contacts": {}}, dims)',
     'print(json.dumps({"mesma": mesma, "outra": outra, "n": n, "vazia": vazia, "b2b": b2b}))',
-  ].join('\n'), { hero: heroImg, b2b: b2bImg });
-  certo(r.mesma === heroImg, 'a mesma fotografia: a tag fica tal e qual (com o srcset das versões feitas à mão)');
+  ].join('\n'), { hero: heroImg, b2b: b2bImg, foto: / src="([^"]*)"/.exec(heroImg)?.[1] });
+  certo(r.mesma === heroImg, 'a mesma fotografia: a tag fica tal e qual (com o srcset, se o tiver)');
   certo(/ src="assets\/img\/trabalhos\/nova-1a2b3c4d\.jpg"/.test(r.outra) && !/srcset=|sizes=/.test(r.outra) && / width="1080"/.test(r.outra) && / height="1350"/.test(r.outra) && r.n['data-site-src'] === 1,
     'outra fotografia: o src novo (sem a barra do princípio), sem o srcset e o sizes da antiga, e as dimensões da nova', r.outra);
   certo(r.vazia === heroImg, 'sem fotografia nos dados: fica a que lá estava (o painel não grava o topo sem fotografia)');
@@ -191,6 +193,28 @@ parte('a ficha de um modelo só tem as linhas com valor');
   const meio = linhasDoModelo({ gsm: '', fabric: 'Canvas', sizes_label: 'Capacidade', sizes: '8 L', colors: '' });
   certo(meio === '<li><span>Tecido</span><b>Canvas</b></li><li><span>Capacidade</span><b>8 L</b></li>', 'sem a gramagem nem as cores, só as outras (e o nome do 3.º campo, se houver)', meio);
   certo(linhasDoModelo({ colors: 1 }) === '<li><span>Cores</span><b>1 disponível</b></li>', 'uma cor: «1 disponível»');
+}
+
+parte('o topo, o formulário e o botão da faixa das empresas, no HTML congelado');
+{
+  const pagina = readFileSync(join(RAIZ, 'index.html'), 'utf8');
+  const site = JSON.parse(readFileSync(join(RAIZ, 'data', 'site.json'), 'utf8'));
+  const zonas = python('print(json.dumps(prerender.ZONAS))', null);
+  const texto = (h) => String(h).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  const itens = (h, tag) => [...h.matchAll(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, 'g'))].map((m) => texto(m[1]));
+  const { hero, contacto, b2b } = site;
+  const DEVE = {
+    'hero-title': (h) => [texto(h), `${hero.title} ${hero.highlight}${hero.title_end}`],
+    'hero-aud': (h) => [itens(h, 'li'), hero.audience],
+    'b2b-cta': (h) => [texto(h), b2b.cta_label],
+    'f-servico': (h) => [itens(h, 'option').slice(1), contacto.form_options],
+  };
+  for (const [id, f] of Object.entries(DEVE)) {
+    const pares = [...pagina.matchAll(new RegExp(`id="${id}"[^>]*><!--pre:${id}-->([\\s\\S]*?)<!--/pre:${id}--></`, 'g'))];
+    certo(zonas.includes(id) && pares.length === 1, `o prerender.py escreve o «${id}», dentro dos marcadores dele`, pares.length);
+    const [esta, deve] = pares.length === 1 ? f(pares[0][1]) : [null, ''];
+    certo(JSON.stringify(esta) === JSON.stringify(deve), `«${id}»: o HTML congelado diz o mesmo que os dados`, { esta, deve });
+  }
 }
 
 console.log(`\n${falhas ? `FALHOU: ${falhas} de ${falhas + certas}` : `tudo certo: ${certas} afirmações`}`);

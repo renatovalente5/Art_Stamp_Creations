@@ -98,12 +98,13 @@ parte('as bibliotecas das fotografias');
   const J = 'assets/img/trabalhos/caneca-1a2b3c4d.jpg';
   certo(R.aApagarCom(J, [J, 'assets/img/trabalhos/webp/caneca-1a2b3c4d-480.webp', 'assets/img/trabalhos/webp/caneca-1a2b3c4d-760.webp', 'assets/img/trabalhos/webp/caneca-1a2b3c4d-2-480.webp']).join() === [J, 'assets/img/trabalhos/webp/caneca-1a2b3c4d-480.webp', 'assets/img/trabalhos/webp/caneca-1a2b3c4d-760.webp'].join(), 'apagar leva as versões do webp.py');
   const fixas = R.fotografiasFixas(readFileSync(join(RAIZ, 'index.html'), 'utf8'));
-  certo(R.usosDe(O, [], fixas).length === 1, 'a fotografia do topo escrita no index.html conta como usada (não se apaga)');
+  const topo = R.noRepositorio(JSON.parse(readFileSync(join(RAIZ, R.FICHEIROS.site), 'utf8')).hero.image);
+  certo(R.usosDe(topo, [], fixas).length === 1, 'a fotografia do topo escrita no index.html conta como usada (não se apaga)');
   const dados = {}; for (const f of R.ORDEM) dados[f] = readFileSync(join(RAIZ, R.FICHEIROS[f]), 'utf8');
   const usados = R.fotografiasDosDados(dados);
   certo(usados.length > 90 && usados.every((u) => existsSync(join(RAIZ, R.noRepositorio(u.valor)))), `as ${usados.length} fotografias dos dados existem`);
   certo(R.usosDe('assets/img/rigidos/caneca-1.jpg', usados).some((u) => u.ecra === 'Catálogo Rígidos › Caneca'), 'uma fotografia de um artigo diz onde é usada');
-  const doTopo = R.usosDe(O, usados, fixas);
+  const doTopo = R.usosDe(topo, usados, fixas);
   certo(doTopo.length === 1 && doTopo[0].ecra === 'Página › Topo da página', 'a do topo, nos dados e no index.html, diz-se uma vez: no ecrã onde se muda', doTopo);
   const daResposta = (x) => R.problemasDasPerguntas({ items: [{ q: 'Fazem envios?', ...x }] }).filter((p) => /:a:/.test(p.chave));
   certo(daResposta({}).map((p) => `${p.classe} ${p.chave.split(':').pop()}`).join() === 'bloqueia falta' && daResposta({ a: 3 }).map((p) => `${p.classe} ${p.chave.split(':').pop()}`).join() === 'bloqueia tipo',
