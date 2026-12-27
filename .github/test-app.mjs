@@ -170,10 +170,13 @@ parte('o WhatsApp segue o telefone do site.json');
   certo(numeros.length === 1 && /var TEL_WA = '351932938467';/.test(app), `o número só está escrito à mão no TEL_WA, o valor até o site.json chegar (${numeros.length} vezes no app.js)`);
   certo(/if \(c\.phone_intl\) TEL_WA = String\(c\.phone_intl\);/.test(app), 'o site.json muda o TEL_WA');
   certo((app.match(/waCom\(/g) ?? []).length >= 4, 'os botões dos modelos e dos artigos e o formulário usam o waCom');
-  const { waCom, mudar } = new Function(`${/\n {2}var TEL_WA = [^\n]*\n {2}function waCom\(texto\) \{[^\n]*\}\n/.exec(app)?.[0] ?? ''}\nreturn { waCom: waCom, mudar: function (t) { TEL_WA = t; } };`)();
-  certo(waCom('Olá & tal') === 'https://wa.me/351932938467?text=Ol%C3%A1%20%26%20tal', 'o endereço leva o texto codificado', waCom('Olá & tal'));
+  const { waCom, mudar } = new Function('doc', 'location', `${/\n {2}var TEL_WA = [^\n]*\n[\s\S]*?\n {2}function waCom\(texto\) \{[^\n]*\}\n/.exec(app)?.[0] ?? ''}\nreturn { waCom: waCom, mudar: function (t) { TEL_WA = t; } };`)(
+    { querySelector: () => ({ href: 'https://artstampcreations.pt/' }) }, { href: 'http://127.0.0.1:8000/index.html' });
+  // As condições seguem com o pedido, com o endereço do site e não o do servidor local do pré-render (27 dez 2026).
+  const condicoes = encodeURIComponent('\n\nCondições: https://artstampcreations.pt/legal/termos.html');
+  certo(waCom('Olá & tal') === `https://wa.me/351932938467?text=Ol%C3%A1%20%26%20tal${condicoes}`, 'o endereço leva o texto codificado e a ligação para as condições', waCom('Olá & tal'));
   mudar('351912345678');
-  certo(waCom('x') === 'https://wa.me/351912345678?text=x', 'com outro telefone, o endereço muda');
+  certo(waCom('x') === `https://wa.me/351912345678?text=x${condicoes}`, 'com outro telefone, o endereço muda');
 }
 
 parte('a ficha de um modelo só tem as linhas com valor');

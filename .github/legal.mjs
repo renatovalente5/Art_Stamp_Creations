@@ -75,6 +75,9 @@ export function destinatariosDe(site) {
     whatsapp: true,
     instagram: Boolean(c.instagram_url),
     facebookPage: Boolean(c.facebook_url),
+    entregas: 'transportadora',
+    faturas: true,
+    manutencao: { nome: 'R-Digital' },
   };
 }
 
@@ -98,15 +101,17 @@ function direitosSemEmail() {
    pagar: o pedido vem pelo formulário do site (que abre o WhatsApp) ou pelo
    WhatsApp, a Art Stamp responde com o orçamento (artigos, total com IVA,
    portes, prazo e forma de pagamento) e a encomenda fica feita quando o
-   cliente o aceita por escrito; a confirmação vai por email, com estas
-   condições. Sem a fórmula feita do art. 5.º, n.º 4 (decisão do Renato, 8 nov
-   2026); os 5 dias e os 10 anos são os da biblioteca. */
+   cliente o aceita por escrito. A confirmação fica na conversa, e a mensagem
+   que o site escreve leva a ligação para estas condições (waCom, no app.js):
+   não se promete um email com elas em anexo, que ninguém manda. Sem a fórmula
+   feita do art. 5.º, n.º 4 (decisão do Renato, 8 nov 2026); os 10 anos são os
+   da biblioteca. */
 function comoSeFazAEncomenda() {
   const passos = [
     'Pede-nos orçamento pelo formulário do site ou pelo WhatsApp, dizendo os artigos que quer (tipo, quantidade e, se houver, as opções e a arte a aplicar).',
     'Enviamos-lhe o orçamento com os artigos, o preço total com IVA, os portes, o prazo e a forma de pagamento. Antes de aceitar, confira tudo e peça-nos para corrigir qualquer erro.',
     'A encomenda fica feita quando aceita o orçamento por escrito, por mensagem ou por email.',
-    'Até 5 dias depois e sempre antes da entrega, recebe por email a confirmação da encomenda, com estas condições em anexo.',
+    'O orçamento aceite e a ligação para estas condições ficam na conversa, no WhatsApp ou por email: guarde-a.',
     'O contrato é feito em português. Guardamos o orçamento aceite e a confirmação durante 10 anos e pode pedir-nos uma cópia a qualquer momento. Estas condições podem ser guardadas e impressas.',
   ];
   return `<ol class="como-encomendar" lang="pt">\n${passos.map((p) => `<li>${p}</li>`).join('\n')}\n</ol>`;
@@ -154,6 +159,9 @@ export function pecas(site, avisar = () => {}) {
       }
       return `<pre class="formulario" lang="pt">${esc(formularioLivreResolucao({ nome, morada, email }))}</pre>`;
     },
+    // quem personaliza e vende os artigos dos catálogos, com a morada e o email (Reg. (UE) 2023/988, art. 19.º)
+    'quem-faz': () => ['ArtStampCreations', [c.address_line1, c.address_line2].map((x) => String(x ?? '').trim()).filter(Boolean).join(', '), email]
+      .filter(Boolean).map((x) => esc(x)).join(' · '),
     // DL 84/2021, art. 12.º: a frase única (3 anos; presunção de 2; +6 meses por reparação)
     garantia: () => `<p>${esc(GARANTIA_BENS)}</p>`,
   };

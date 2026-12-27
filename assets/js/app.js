@@ -16,7 +16,10 @@
      vale este; os botões desenhados antes disso acertam-se quando ele chega
      (a troca de todos os «wa.me/», no site.json, lá em baixo). */
   var TEL_WA = '351932938467';
-  function waCom(texto) { return 'https://wa.me/' + TEL_WA + '?text=' + encodeURIComponent(texto); }
+  /* As condições seguem com o pedido (é o que os Termos dizem) e ficam guardadas na conversa. O endereço é o do
+     canonical, e não o da página aberta: o prerender.py congela estes botões a partir de um servidor local. */
+  var CONDICOES = ((doc.querySelector('link[rel="canonical"]') || {}).href || location.href).replace(/[^\/]*$/, '') + 'legal/termos.html';
+  function waCom(texto) { return 'https://wa.me/' + TEL_WA + '?text=' + encodeURIComponent(texto + '\n\nCondições: ' + CONDICOES); }
 
   /* Dimensões reais de cada ficheiro de imagem, geradas no build por
      .github/scripts/dimensoes.py. Servem para emitir width/height nos <img>: sem
