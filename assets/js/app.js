@@ -11,11 +11,11 @@
   function getJSON(url) { return fetch(url, { cache: 'default' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
 
   /* O NÚMERO DO WHATSAPP: o do data/site.json (contacts.phone_intl), que o
-     backoffice muda. Os botões dos catálogos e o formulário tinham-no escrito
-     à mão, e um telefone novo deixava-os no antigo. Até o site.json chegar
-     vale este; os botões desenhados antes disso acertam-se quando ele chega
-     (a troca de todos os «wa.me/», no site.json, lá em baixo). */
-  var TEL_WA = '351932938467';
+     backoffice muda. Até o site.json chegar vale o que a página traz escrito
+     (o prerender.py põe-no em cada publicação), e não um escrito aqui à mão, que
+     um telefone novo deixava no antigo; os botões desenhados antes disso
+     acertam-se quando ele chega (a troca de todos os «wa.me/», lá em baixo). */
+  var TEL_WA = ((doc.querySelector('a[data-tel]') || {}).href || '').replace(/\D/g, '');
   /* As condições seguem com o pedido (é o que os Termos dizem) e ficam guardadas na conversa. O endereço é o do
      canonical, e não o da página aberta: o prerender.py congela estes botões a partir de um servidor local. */
   var CONDICOES = ((doc.querySelector('link[rel="canonical"]') || {}).href || location.href).replace(/[^\/]*$/, '') + 'legal/termos.html';

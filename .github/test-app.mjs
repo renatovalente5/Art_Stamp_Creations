@@ -23,7 +23,8 @@
  *     muda também no HTML congelado, sem o srcset da antiga e com as
  *     dimensões da nova; a mesma fica tal e qual;
  *   · o WhatsApp dos catálogos e do formulário segue o telefone do site.json
- *     (nenhum número escrito à mão fora do TEL_WA);
+ *     (nenhum número escrito à mão no app.js), e as ligações das três páginas
+ *     seguem os contactos, também as do rodapé e as das páginas legais;
  *   · a ficha de um modelo só tem as linhas com valor;
  *   · o título do topo, o «Para quem», as opções do formulário e o botão da
  *     faixa das empresas vão para o HTML congelado, iguais aos dos dados. */
@@ -169,16 +170,30 @@ parte('a fotografia do topo e a da faixa das empresas, no HTML congelado');
 parte('o WhatsApp segue o telefone do site.json');
 {
   const numeros = app.match(/351\d{9}/g) ?? [];
-  certo(numeros.length === 1 && /var TEL_WA = '351932938467';/.test(app), `o número só está escrito à mão no TEL_WA, o valor até o site.json chegar (${numeros.length} vezes no app.js)`);
+  certo(numeros.length === 0 && /\n {2}var TEL_WA = \(\(doc\.querySelector\('a\[data-tel\]'\)/.test(app), `nenhum número escrito à mão no app.js: até o site.json chegar, vale o que a página traz (${numeros.length} no app.js)`);
   certo(/if \(c\.phone_intl\) TEL_WA = String\(c\.phone_intl\);/.test(app), 'o site.json muda o TEL_WA');
   certo((app.match(/waCom\(/g) ?? []).length >= 4, 'os botões dos modelos e dos artigos e o formulário usam o waCom');
   const { waCom, mudar } = new Function('doc', 'location', `${/\n {2}var TEL_WA = [^\n]*\n[\s\S]*?\n {2}function waCom\(texto\) \{[^\n]*\}\n/.exec(app)?.[0] ?? ''}\nreturn { waCom: waCom, mudar: function (t) { TEL_WA = t; } };`)(
-    { querySelector: () => ({ href: 'https://artstampcreations.pt/' }) }, { href: 'http://127.0.0.1:8000/index.html' });
+    { querySelector: (s) => ({ href: s === 'a[data-tel]' ? 'tel:+351900000001' : 'https://artstampcreations.pt/' }) }, { href: 'http://127.0.0.1:8000/index.html' });
   // As condições seguem com o pedido, com o endereço do site e não o do servidor local do pré-render (27 dez 2026).
   const condicoes = encodeURIComponent('\n\nCondições: https://artstampcreations.pt/legal/termos.html');
-  certo(waCom('Olá & tal') === `https://wa.me/351932938467?text=Ol%C3%A1%20%26%20tal${condicoes}`, 'o endereço leva o texto codificado e a ligação para as condições', waCom('Olá & tal'));
+  certo(waCom('Olá & tal') === `https://wa.me/351900000001?text=Ol%C3%A1%20%26%20tal${condicoes}`, 'o endereço leva o texto codificado e a ligação para as condições', waCom('Olá & tal'));
   mudar('351912345678');
   certo(waCom('x') === `https://wa.me/351912345678?text=x${condicoes}`, 'com outro telefone, o endereço muda');
+}
+
+parte('as ligações das páginas seguem os contactos');
+{
+  /* Cada página como o prerender.py a escreve com outros contactos: do que é ele que escreve, não pode sobrar nenhum dos de hoje (os dados
+     estruturados, as peças do legal-comum e as zonas do app.js escrevem-se à parte). Só se diz o NOME do campo que ficou. */
+  const site = JSON.parse(readFileSync(join(RAIZ, 'data', 'site.json'), 'utf8'));
+  const outros = { ...site, owner_name: 'Titular de Ensaio', contacts: { ...site.contacts, phone: '900 000 001', phone_intl: '351900000001', email: 'ola@exemplo.pt', instagram_url: 'https://www.instagram.com/exemplo', instagram_handle: '@exemplo', address_line1: 'Rua do Exemplo, 1', address_line2: '4815-000 Vizela', maps_url: 'https://maps.app.goo.gl/exemplo' } };
+  for (const pagina of ['index.html', 'legal/termos.html', 'legal/privacidade.html']) {
+    const feita = python('d = json.load(sys.stdin); print(json.dumps(prerender.aplicar_site(d["html"], d["site"])[0]))', { html: readFileSync(join(RAIZ, pagina), 'utf8'), site: outros })
+      .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '').replace(/<!-- legal-comum:([\w-]+)[^>]*-->[\s\S]*?<!-- \/legal-comum:\1 -->/g, '').replace(/<!--pre:([\w-]+)-->[\s\S]*?<!--\/pre:\1-->/g, '');
+    const ficaram = [...Object.entries(site.contacts), ['owner_name', site.owner_name]].filter(([k, v]) => typeof v === 'string' && v && outros.contacts[k] !== v && feita.includes(v)).map(([k]) => k);
+    certo(!ficaram.length && feita.includes('mailto:ola@exemplo.pt') && (pagina !== 'index.html' || (feita.match(/href="https:\/\/www\.instagram\.com\/exemplo"/g) ?? []).length >= 2), `${pagina}: com outros contactos, nenhum dos de hoje fica escrito, nem no endereço de uma ligação`, ficaram);
+  }
 }
 
 parte('a ficha de um modelo só tem as linhas com valor');
