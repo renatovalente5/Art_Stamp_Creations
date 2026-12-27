@@ -21,12 +21,6 @@ git -c core.quotepath=off ls-files | LC_ALL=C grep -vE "$FORA" | while IFS= read
   mkdir -p "$DEST/$(dirname "$f")"
   cp "$f" "$DEST/$f"
 done
-# As fotografias de trabalhos que nenhuma página nem lista usa não se publicam (27 dez 2026): ficavam abertas a quem
-# tivesse o endereço. O ficheiro continua no repositório, e volta ao site se voltar a ser usado.
-USADAS="$(cat index.html 404.html legal/*.html data/[a-z]*.json assets/js/*.js assets/css/*.css)"
-find "$DEST/assets/img/trabalhos" -type f | LC_ALL=C sort | while IFS= read -r f; do
-  base="$(basename "$f")"; base="${base%.*}"
-  case "$f" in */webp/*) base="${base%-*}" ;; esac
-  grep -qF "trabalhos/$base." <<<"$USADAS" || { rm "$f"; echo "fora do site (sem uso): ${f#"$DEST"/}"; }
-done
+# As fotografias vão TODAS, também as que nenhuma página usa: o painel do Vitor mostra a biblioteca dele a partir do site
+# (sem elas, «Escolher da biblioteca» ficava com quadrados vazios).
 echo "o site: $(find "$DEST" -type f | wc -l | tr -d ' ') ficheiros"
