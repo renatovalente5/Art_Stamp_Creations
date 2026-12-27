@@ -30,7 +30,7 @@ quando gravar.
 
 ## 3. Gravar
 
-- O que muda fica por gravar neste aparelho até carregar em **Gravar**.
+- O que muda fica por gravar neste aparelho até carregar em **Gravar e publicar**.
 - Depois de gravar, o site muda em 1 ou 2 minutos. A faixa mostra o caminho: Gravado → A
   publicar no site → Publicado ✓. Se tinha o site aberto, recarregue a página.
 - Se alguma coisa não estiver bem (por exemplo, a morada sem o código postal), o painel diz

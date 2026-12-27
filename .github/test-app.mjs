@@ -167,6 +167,15 @@ parte('a fotografia do topo e a da faixa das empresas, no HTML congelado');
   certo(!/getElementById\('b2b-img'\)/.test(app), 'o app.js já não troca a da faixa à parte (é um [data-site-src] como a do topo)');
 }
 
+parte('o que se apaga não deixa rasto');
+{
+  const css = readFileSync(join(RAIZ, 'assets', 'css', 'styles.css'), 'utf8'); const pagina = readFileSync(join(RAIZ, 'index.html'), 'utf8');
+  const regra = /([^{}]*)\{display:none\}/g; const escondem = [...css.matchAll(regra)].flatMap((m) => m[1].replace(/\/\*[\s\S]*?\*\//g, '').split(',').map((s) => s.trim()));
+  certo(escondem.includes('.hero__title .hl:empty') && /doc\.getElementById\('hero-title'\)/.test(app) && /<span class="hl">/.test(app), 'sem a palavra destacada, o risco laranja do título também sai');
+  const linhas = [...pagina.matchAll(/<(?:div class="contact__row"|span class="frow")>(?:(?!class="(?:contact__row|frow)")[\s\S])*?data-mail>/g)];
+  certo(linhas.length === 2 && ['.contact__row:has([data-mail][hidden])', '.frow:has(> [data-mail][hidden])'].every((s) => escondem.includes(s)), 'sem email, a linha dele (com o ícone) sai dos contactos e do rodapé', linhas.length);
+}
+
 parte('o WhatsApp segue o telefone do site.json');
 {
   const numeros = app.match(/351\d{9}/g) ?? [];
