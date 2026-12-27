@@ -28,7 +28,8 @@
  *   · a ficha de um modelo só tem as linhas com valor;
  *   · o título do topo, o «Para quem», as opções do formulário e o botão da
  *     faixa das empresas vão para o HTML congelado, iguais aos dos dados. */
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -239,6 +240,25 @@ parte('o topo, o formulário e o botão da faixa das empresas, no HTML congelado
     const [esta, deve] = pares.length === 1 ? f(pares[0][1]) : [null, ''];
     certo(JSON.stringify(esta) === JSON.stringify(deve), `«${id}»: o HTML congelado diz o mesmo que os dados`, { esta, deve });
   }
+}
+
+parte('os dados para o Google, com um texto que traz HTML');
+{
+  const MAU = 'Capas </script><script>x</script> & <!-- «tudo»';
+  const pasta = mkdtempSync(join(tmpdir(), 'artstamp-jsonld-')); mkdirSync(join(pasta, 'data'));
+  try {
+    for (const f of ['site', 'services', 'faq']) {
+      const o = JSON.parse(readFileSync(join(RAIZ, 'data', `${f}.json`), 'utf8'));
+      if (f === 'services') o.services[0].title = MAU;
+      if (f === 'faq') o.items[0].a = MAU;
+      writeFileSync(join(pasta, 'data', `${f}.json`), JSON.stringify(o));
+    }
+    const bloco = python('print(json.dumps(prerender.construir_jsonld(json.load(sys.stdin))))', pasta);
+    const dentro = /^<script type="application\/ld\+json">\n([\s\S]*)\n {2}<\/script>$/.exec(bloco)?.[1] ?? 'null';
+    const lido = JSON.parse(dentro);
+    const textos = JSON.stringify(lido).split(JSON.stringify(MAU).slice(1, -1)).length - 1;
+    certo(!dentro.includes('<') && textos >= 2, 'o bloco não se parte, e os textos leem-se iguais (um nome de serviço e uma resposta)', { textos, partido: dentro.includes('<') });
+  } finally { rmSync(pasta, { recursive: true, force: true }); }
 }
 
 console.log(`\n${falhas ? `FALHOU: ${falhas} de ${falhas + certas}` : `tudo certo: ${certas} afirmações`}`);

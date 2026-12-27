@@ -629,8 +629,10 @@ def construir_jsonld(raiz):
     # O <script> vem de dentro daqui de propósito: os marcadores <!--pre:...-->
     # TÊM de ficar FORA dele. JSON não admite comentários, e um marcador dentro
     # do bloco fazia o JSON.parse do Google falhar e ignorar o grafo inteiro.
+    # Um «<» de um texto do cliente («</script>», «<!--») fechava ou comentava o
+    # bloco a meio: em JSON escreve-se \u003c, que se lê igual.
     return ('<script type="application/ld+json">\n'
-            + _json.dumps(grafo, ensure_ascii=False, indent=2)
+            + _json.dumps(grafo, ensure_ascii=False, indent=2).replace('<', '\\u003c')
             + '\n  </script>')
 
 
