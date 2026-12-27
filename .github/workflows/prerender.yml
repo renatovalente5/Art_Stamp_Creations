@@ -25,9 +25,8 @@ on:
       - '.github/legal.mjs'
       - 'legal-comum/**'
       - 'legal/**'
-  # Permite correr à mão a partir do separador Actions, e é o que o botão
-  # «Publicar outra vez» do painel (backoffice.artstampcreations.pt) dispara:
-  # sempre no main, sem inputs.
+  # Permite correr à mão a partir do separador Actions. (O «Publicar outra vez»
+  # do painel dispara o publicar.yml, e não este.)
   workflow_dispatch:
   schedule:
     # Ronda diária: confirma que o HTML servido continua a bater com os dados.
