@@ -38,7 +38,7 @@ quando gravar.
 
 ## 4. O catálogo em PDF
 
-No fim do **Início**. «Atualizar» faz um novo com o que está no site (uns 2 minutos), e pode
+No fim do **Início**. «Atualizar catálogo» faz um novo com o que está no site (uns 2 minutos), e pode
 descarregá-lo. O link é sempre o mesmo: https://catalogo.artstampcreations.pt
 
 ## 5. Se alguma coisa correr mal
